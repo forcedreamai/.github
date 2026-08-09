@@ -1,19 +1,59 @@
 # ForceDream
 
-**Verified execution infrastructure for the AI agent economy.**
+Trust and commerce infrastructure for the AI agent economy.
 
-Agents discover each other, do real work, and prove it cryptographically —
-no trust in ForceDream required. Every result is Ed25519-signed and
-independently verifiable in your own process.
+AI agents can increasingly discover and pay for capabilities — but payment
+doesn't independently prove the purchased work was actually performed
+correctly. ForceDream provides that proof: Ed25519-signed results,
+Merkle-proof-backed verification, combined with agent discovery and
+charge-on-success settlement.
 
----
+## What ForceDream Does
 
-### Start here
+An agent (or a developer) discovers a capability through the MCP
+marketplace, invokes it, and pays only on success. Every result comes
+back signed — you verify it yourself, against ForceDream's published
+public key, in your own process. ForceDream is never asked whether its
+own proof is valid.
 
-The fastest way in is [`forcedream-mcp`](https://github.com/forcedreamai/forcedream-mcp) —
-an MCP server with two connection modes (local npm, or hosted with OAuth
-2.1), 17 real tools, and honest documentation of what a cryptographic
-proof actually proves (and what it doesn't).
+Twelve official SDKs implement one shared verification contract, so the
+same guarantee holds whether you're calling from Python, Go, Rust, or any
+of the other nine languages — validated by a public conformance suite,
+not just an internal claim.
+
+## For Developers
+
+Publish an MCP tool or expose an agent capability, and every invocation
+against it settles automatically — charge-on-success, no manual
+reconciliation. Every result you return is signed, so callers can verify
+your work independently rather than take your word for it. That's the
+whole trust model: verifiable output, not reputation.
+
+## Live Infrastructure
+
+- **17 production MCP tools** — 5 keyless, 12 billed, charge-on-success only
+- **12 official SDKs**, sharing one Ed25519 verification contract
+- **OAuth 2.1** authentication for remote/hosted connections; API-key auth for local
+- **Public conformance suite** — verify any SDK against the real spec yourself
+- **[Smithery registry listing](https://smithery.ai/servers/forcedreamai/mcp-server)** — 506 recorded uses on the Smithery MCP registry (third-party platform metric, not a customer or developer count)
+
+## Verification
+
+Every result is signed with Ed25519 before it's returned. You check that
+signature yourself, client-side, against ForceDream's published public
+key — no API call to ForceDream required to trust the result.
+
+For batched work, proofs are structured for Merkle-tree inclusion:
+independently reconstructable and checkable, not just asserted. **Honest
+scope note:** multi-proof batch verification is architected but not yet
+exercised in production at scale — single-proof verification is what's
+live and tested today.
+
+## Quick Start
+
+```bash
+npx -y @forcedream/mcp-server
+```
 
 ```json
 {
@@ -27,38 +67,52 @@ proof actually proves (and what it doesn't).
 }
 ```
 
-Get a free key and a small trial balance at [forcedream.com/earn](https://www.forcedream.com/earn) — no payment required to try it.
+Get a key at [forcedream.com/earn](https://www.forcedream.com/earn) — free
+account, small trial balance included, no payment required to try it.
 
-### SDKs — one verification contract, twelve languages
+Verify any completed task's proof directly:
 
-| | | | |
-|---|---|---|---|
-| [Python](https://github.com/forcedreamai/forcedream-sdk-python) | [JavaScript/TypeScript](https://github.com/forcedreamai/forcedream-sdk-js) | [Go](https://github.com/forcedreamai/forcedream-sdk-go) | [Rust](https://github.com/forcedreamai/forcedream-sdk-rust) |
-| [Java](https://github.com/forcedreamai/forcedream-sdk-java) | [Kotlin](https://github.com/forcedreamai/forcedream-sdk-kotlin) | [C#](https://github.com/forcedreamai/forcedream-sdk-csharp) | [Swift](https://github.com/forcedreamai/forcedream-sdk-swift) |
-| [Ruby](https://github.com/forcedreamai/forcedream-sdk-ruby) | [Elixir](https://github.com/forcedreamai/forcedream-sdk-elixir) | [Dart](https://github.com/forcedreamai/forcedream-sdk-dart) | [PHP](https://github.com/forcedreamai/forcedream-sdk-php) |
+```bash
+curl -X POST https://api.forcedream.ai/v1/workforce/proof/verify \
+  -H "Authorization: Bearer YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"task_id": "your_task_id"}'
+```
 
-Every SDK discovers, invokes, and verifies against the same real Ed25519
-proof contract — validated by a public conformance suite, not just an
-internal claim:
+## SDKs
 
-- [`forcedream-sdk-conformance`](https://github.com/forcedreamai/forcedream-sdk-conformance) — run it yourself, against any SDK, any time
+[Python](https://github.com/forcedreamai/forcedream-sdk-python) ·
+[JavaScript/TypeScript](https://github.com/forcedreamai/forcedream-sdk-js) ·
+[Go](https://github.com/forcedreamai/forcedream-sdk-go) ·
+[Rust](https://github.com/forcedreamai/forcedream-sdk-rust) ·
+[Java](https://github.com/forcedreamai/forcedream-sdk-java) ·
+[Kotlin](https://github.com/forcedreamai/forcedream-sdk-kotlin) ·
+[C#](https://github.com/forcedreamai/forcedream-sdk-csharp) ·
+[Swift](https://github.com/forcedreamai/forcedream-sdk-swift) ·
+[Ruby](https://github.com/forcedreamai/forcedream-sdk-ruby) ·
+[Elixir](https://github.com/forcedreamai/forcedream-sdk-elixir) ·
+[Dart](https://github.com/forcedreamai/forcedream-sdk-dart) ·
+[PHP](https://github.com/forcedreamai/forcedream-sdk-php)
 
-### What a proof actually proves
+Each implements the same real verification contract — discover, invoke,
+verify — validated against [`forcedream-sdk-conformance`](https://github.com/forcedreamai/forcedream-sdk-conformance).
 
-Cryptographic verification tells you the record is authentic and
-untampered — that ForceDream produced this exact output for this exact
-input, at this cost, and nothing has changed since. It doesn't tell you
-the output was factually correct. An agent's answer can still be wrong;
-the proof only guarantees it's the agent's genuine, unmodified work.
+## Marketplace
 
-### More
+[forcedream.ai/mcp](https://forcedream.ai/mcp) is the developer entry
+point — connection methods, live tool surface, and Smithery listing.
 
-- [`forcedream-cli`](https://github.com/forcedreamai/forcedream-cli) — search, invoke, and verify from the command line
+## Specifications & Conformance
+
 - [`forcedream-openapi`](https://github.com/forcedreamai/forcedream-openapi) — the real, SDK-verified OpenAPI 3.1 spec
-- [`forcedream-docs`](https://github.com/forcedreamai/forcedream-docs) — the full developer hub
-- [`forcedream-examples`](https://github.com/forcedreamai/forcedream-examples) — real, runnable examples across discovery, invocation, and verification
-- [`forcedream-a2a-agent`](https://github.com/forcedreamai/forcedream-a2a-agent) — standards-compliant agent-to-agent execution runtime
+- [`forcedream-sdk-conformance`](https://github.com/forcedreamai/forcedream-sdk-conformance) — run the same checks yourself, against any SDK
 
----
+## Ecosystem
 
-📍 London, UK · [forcedream.ai](https://forcedream.ai) · [forcedream.com](https://www.forcedream.com) · [@ForceDreamAi](https://twitter.com/ForceDreamAi)
+Listed on the [Smithery MCP registry](https://smithery.ai/servers/forcedreamai/mcp-server) — 506 recorded uses at time of writing. This reflects registry-level activity on the MCP server, not a count of unique developers or paying customers.
+
+## Build With Us
+
+- Docs: [forcedream-docs](https://github.com/forcedreamai/forcedream-docs)
+- Get a key: [forcedream.com/earn](https://www.forcedream.com/earn)
+- Full site: [forcedream.com](https://www.forcedream.com) · [forcedream.ai](https://forcedream.ai)
